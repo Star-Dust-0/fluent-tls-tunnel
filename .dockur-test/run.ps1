@@ -22,29 +22,6 @@ Add-Type -AssemblyName UIAutomationClient
 Add-Type -AssemblyName UIAutomationTypes
 Add-Type -TypeDefinition @"
 using System;
-# windows-vm-test guest script - runs INSIDE the Windows 11 VM at first boot.
-# Template: set these three variables per repo, nothing else changes.
-# ============================================================================
-$Repo       = 'Star-Dust-0/fluent-tls-tunnel'   # GitHub repo with the release
-$AssetMatch = 'portable'                # regex on the release asset name
-$ExeMatch   = 'FluentTlsTunnel'      # regex on the exe file/process name
-# ============================================================================
-# Screenshot rules (added 2026-12-26):
-#   * the installer console and any other window that covers the app are
-#     minimised before the shot;
-#   * dialogs owned by the app (location permission, first-run prompts) are
-#     dismissed through UI Automation first;
-#   * the shot is the app's own window rectangle, not the whole desktop, and
-#     only after the window is confirmed to be the foreground window.
-#   * anything that fails is logged, and a full-screen shot is saved as
-#     app-fallback.png so a bad run is visible instead of silently wrong.
-# ============================================================================
-$ErrorActionPreference='Continue'
-Add-Type -AssemblyName System.Windows.Forms,System.Drawing
-Add-Type -AssemblyName UIAutomationClient
-Add-Type -AssemblyName UIAutomationTypes
-Add-Type -TypeDefinition @"
-using System;
 using System.Runtime.InteropServices;
 public class VmWin {
   [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
