@@ -22,6 +22,29 @@ Add-Type -AssemblyName UIAutomationClient
 Add-Type -AssemblyName UIAutomationTypes
 Add-Type -TypeDefinition @"
 using System;
+# windows-vm-test guest script - runs INSIDE the Windows 11 VM at first boot.
+# Template: set these three variables per repo, nothing else changes.
+# ============================================================================
+$Repo       = 'Star-Dust-0/fluent-tls-tunnel'   # GitHub repo with the release
+$AssetMatch = 'portable'                # regex on the release asset name
+$ExeMatch   = 'FluentTlsTunnel'      # regex on the exe file/process name
+# ============================================================================
+# Screenshot rules (added 2026-12-26):
+#   * the installer console and any other window that covers the app are
+#     minimised before the shot;
+#   * dialogs owned by the app (location permission, first-run prompts) are
+#     dismissed through UI Automation first;
+#   * the shot is the app's own window rectangle, not the whole desktop, and
+#     only after the window is confirmed to be the foreground window.
+#   * anything that fails is logged, and a full-screen shot is saved as
+#     app-fallback.png so a bad run is visible instead of silently wrong.
+# ============================================================================
+$ErrorActionPreference='Continue'
+Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+Add-Type -AssemblyName UIAutomationClient
+Add-Type -AssemblyName UIAutomationTypes
+Add-Type -TypeDefinition @"
+using System;
 using System.Runtime.InteropServices;
 public class VmWin {
   [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
@@ -29,6 +52,7 @@ public class VmWin {
   [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
   [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
   [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
+  [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int w, int hgt, uint flags);
   [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
 }
 "@
@@ -46,14 +70,29 @@ function ShotWindow($hwnd,$n){
   "shot $n ${w}x${h} at $($r.Left),$($r.Top)"
   return $true
 }
-function CloseAppDialogs($pid){
+function FitWindow($hwnd){
+  # The app opens taller/wider than the desktop, so a plain window-rect capture
+  # also picks up the taskbar. Move and shrink it into the work area first.
+  $wa = [System.Windows.Forms.Screen]::PrimaryScreen.WorkingArea
+  $r = New-Object VmWin+RECT
+  if (-not [VmWin]::GetWindowRect($hwnd,[ref]$r)) { return }
+  $w = $r.Right - $r.Left; $h = $r.Bottom - $r.Top
+  $maxW = $wa.Width - 40; $maxH = $wa.Height - 40
+  $nw = [Math]::Min($w, $maxW); $nh = [Math]::Min($h, $maxH)
+  $x = $wa.X + [int](($wa.Width - $nw) / 2); $y = $wa.Y + [int](($wa.Height - $nh) / 2)
+  if ([VmWin]::SetWindowPos($hwnd, [IntPtr]::Zero, $x, $y, $nw, $nh, 0x0040)) {
+    "fit window ${nw}x${nh} at $x,$y (was ${w}x${h}, work area $($wa.Width)x$($wa.Height))"
+  } else { "fit window failed" }
+  Start-Sleep 2
+}
+function CloseAppDialogs($procId){
   $done = @()
   try {
     $root = [System.Windows.Automation.AutomationElement]::RootElement
     $cond = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ClassNameProperty,'#32770')
     $dlgs = $root.FindAll([System.Windows.Automation.TreeScope]::Children,$cond)
     foreach ($d in $dlgs) {
-      if ($d.Current.ProcessId -ne $pid) { continue }
+      if ($d.Current.ProcessId -ne $procId) { continue }
       $title = $d.Current.Name
       $btnCond = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty,[System.Windows.Automation.ControlType]::Button)
       $buttons = $d.FindAll([System.Windows.Automation.TreeScope]::Descendants,$btnCond)
@@ -125,6 +164,8 @@ $fg = [VmWin]::GetForegroundWindow()
 CloseAppDialogs $app.Id | Out-Null
 Start-Sleep 2
 
+FitWindow $hwnd
+Start-Sleep 2
 if (ShotWindow $hwnd 'app') { "app window captured" } else { "window capture failed"; Shot 'app-fallback' }
 Shot 'desktop-after'
 Get-Process | ? { $_.Name -match $ExeMatch } | % { "proc: $($_.Name) title='$($_.MainWindowTitle)'" }
