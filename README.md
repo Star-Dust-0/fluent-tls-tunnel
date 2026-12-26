@@ -6,106 +6,70 @@
 
 # Fluent TLS Tunnel
 
-**A private path. One simple connection.**
+**مسار خاص. اتصال واحد بسيط.**
 
 Windows 11 · WinUI 3 · SSH over TLS · SNI · SOCKS5
-
-English | [العربية](#العربية)
 
 brought to you by [Instinct](https://instinct.com)
 
 </div>
 
-## What it does
+## اللي بيعمله
 
-Fluent TLS Tunnel puts an SSH connection inside a TLS connection with your chosen SNI hostname. A local SOCKS5 listener lets compatible apps use that connection. No stunnel, PuTTY or Docker installation is needed.
+Fluent TLS Tunnel بيحط اتصال SSH جوه اتصال TLS باسم SNI تختاره انت. ومستمع SOCKS5 محلي بيخلّي التطبيقات المتوافقة تستخدم الاتصال ده. مش محتاج stunnel ولا PuTTY ولا Docker.
 
-- Native Fluent interface with Mica, light/dark/system themes.
-- English and formal Arabic, with mirrored right-to-left layout.
-- Server, port, SNI and SSH credentials in one place.
-- One button to connect, cancel or disconnect.
-- Automatic Windows TCP routing with a signed Wintun virtual adapter, IPv4/IPv6 routes and DNS over SSH.
-- Tray menu: Connect/Disconnect, Settings, About and Close. Closing the window disconnects, restores routing and fully exits the app; the tray stays available while it runs.
-- Passwords remembered securely in Windows Credential Manager.
-- Local SOCKS5 on `127.0.0.1:1080`, with a configurable port.
-- Optional custom DNS for a selected Windows network adapter.
-- Save profiles locally; import/export `.ftlsc` files (JSON inside) without passwords or trusted host keys.
-- TLS certificate validation and SSH SHA-256 host-key checks.
-- Optional password-encrypted exports: AES-256-GCM, PBKDF2-SHA256 (600,000 iterations), random salt and nonce.
-- Connection status and an in-memory log.
+- واجهة Fluent أصلية بخلفية Mica، ووضع فاتح وغامق وحسب النظام.
+- عربي وإنجليزي، مع تخطيط معكوس من اليمين لليسار.
+- السيرفر والمنفذ وSNI وبيانات SSH في مكان واحد.
+- زرار واحد للاتصال أو الإلغاء أو قطع الاتصال.
+- توجيه TCP تلقائي في ويندوز بمحول Wintun موقّع، ومسارات IPv4/IPv6، وDNS عبر SSH.
+- قائمة في علبة النظام: اتصال/قطع، إعدادات، حول، وإغلاق. قفل النافذة بيقطع الاتصال ويرجّع التوجيه ويقفل التطبيق بالكامل؛ والقائمة بتفضل متاحة طول ما هو شغال.
+- كلمات المرور محفوظة بأمان في Windows Credential Manager.
+- SOCKS5 محلي على `127.0.0.1:1080`، بمنفذ تقدر تغيّره.
+- DNS مخصص اختياري لمحول شبكة ويندوز تختاره.
+- حفظ الإعدادات محليًا؛ واستيراد وتصدير ملفات `.ftlsc` (JSON من جواه) من غير كلمات مرور ولا مفاتيح مضيف موثوقة.
+- التحقق من شهادة TLS ومن بصمة SHA-256 لمفتاح مضيف SSH.
+- تصدير اختياري مشفّر بكلمة مرور: AES-256-GCM وPBKDF2-SHA256 (600,000 دورة)، وsalt وnonce عشوائيين.
+- حالة الاتصال وسجل في الذاكرة.
 
-## Connect
+## الاتصال
 
-1. Enter your SSH-over-TLS server address, port, SNI hostname and SSH username/password.
-2. Leave TLS certificate verification enabled when the provider supports it. Some tunneling services use mismatched certificates and require it disabled. This reduces TLS protection: check the SSH fingerprint with your provider.
-3. Click **Connect**. On first use, verify the SSH host-key fingerprint before trusting it. A changed key needs a fresh decision.
-4. Automatic Windows routing is on by default. Approve the Windows administrator prompt. No browser proxy setup is needed. Turn it off in Settings if you prefer manual SOCKS5.
-5. Click **Disconnect** when finished.
+1. اكتب عنوان سيرفر SSH-over-TLS والمنفذ واسم SNI واسم مستخدم وكلمة مرور SSH.
+2. سيب التحقق من شهادة TLS شغال لما المزوّد يدعمه. بعض خدمات النفق بتستخدم شهادات مش متطابقة وبتطلب إقفاله. ده بيقلل حماية TLS: تأكد من بصمة SSH مع المزوّد.
+3. اضغط **اتصال**. أول مرة، تحقق من بصمة مفتاح مضيف SSH قبل ما تثق فيه. مفتاح اتغيّر محتاج قرار جديد.
+4. التوجيه التلقائي في ويندوز شغال افتراضيًا. وافق على طلب صلاحية المسؤول. مش محتاج تضبط بروكسي في المتصفح. اقفله من الإعدادات لو تفضّل SOCKS5 يدوي.
+5. اضغط **قطع الاتصال** لما تخلص.
 
-**TCP routing, not a UDP VPN.** Automatic mode routes Windows IPv4 and IPv6 internet TCP connections through a temporary virtual adapter. DNS uses TCP through the SSH tunnel. UDP-only applications are not supported; QUIC-capable browsers can fall back to TCP. Local network routes and the TLS server endpoint remain direct. It does not register a native Windows VPN profile or badge. There is no persistent kill switch: when the tunnel disconnects, normal networking is restored. Use only servers and networks you are permitted to use.
+**توجيه TCP، مش VPN بUDP.** الوضع التلقائي بيوجّه اتصالات TCP في ويندوز (IPv4 وIPv6) عبر محول افتراضي مؤقت. والـDNS بيستخدم TCP جوه نفق SSH. التطبيقات اللي بتشتغل بـUDP بس مش مدعومة؛ والمتصفحات اللي بتستخدم QUIC بتقدر ترجع لـTCP. مسارات الشبكة المحلية ونقطة سيرفر TLS بتفضل مباشرة. البرنامج مش بيسجّل ملف VPN رسمي في ويندوز ولا علامة عليه. مفيش kill switch دائم: لما النفق يتقطع، الشبكة العادية بترجع. استخدم سيرفرات وشبكات مسموح لك بها بس.
 
-Existing routes and physical adapter DNS settings are not overwritten. An elevated watchdog removes only app-owned routes and DNS policy on disconnect or app crash. A restricted recovery journal is kept if cleanup fails; use **Restore Windows routing** in Settings. Existing Windows DNS policies for specific domains (such as Windows DNS resiliency) are preserved and do not block routing; automatic mode stops only if another catch-all DNS policy is active. Automatic mode requires local DNS port 53 to be free.
+المسارات الموجودة وإعدادات DNS للمحول الفيزيائي مش بتتغيّر. فيه watchdog بصلاحية مسؤول بيشيل مسارات وقواعد DNS اللي التطبيق عملها بس عند القطع أو لو التطبيق وقع. وفيه سجل استرجاع محدود لو التنظيف فشل؛ استخدم **استعادة توجيه ويندوز** من الإعدادات. قواعد DNS الموجودة في ويندوز لنطاقات معيّنة (زي DNS resiliency) بتتحفظ ومش بتمنع التوجيه؛ والوضع التلقائي بيقف بس لو فيه قاعدة DNS شاملة تانية شغالة. الوضع التلقائي محتاج منفذ DNS المحلي 53 فاضي.
 
-## Custom DNS
+## DNS مخصص
 
-Choose your network adapter, enter DNS IP addresses separated by commas, and enable custom DNS before connecting. Windows requests administrator approval. Existing static/DHCP settings are backed up before the change and restored on disconnect or normal exit. If the app crashes or approval to restore is declined, use **Restore DNS** on the next start. Do not delete a pending DNS backup.
+اختار محول شبكتك، واكتب عناوين DNS مفصولة بفواصل، وشغّل DNS المخصص قبل الاتصال. ويندوز هيطلب موافقة مسؤول. الإعدادات الثابتة أو من DHCP بتتنسخ قبل التغيير وبتترجع عند القطع أو الخروج الطبيعي. لو التطبيق وقع أو رفضت الموافقة على الاسترجاع، استخدم **استعادة DNS** في التشغيل اللي بعده. ما تمسحش نسخة DNS معلّقة.
 
-This changes the selected Windows adapter's DNS, not DNS resolution performed by the remote SSH server. For Firefox, enabling "Proxy DNS when using SOCKS v5" sends hostname resolution to the SSH server instead of your local adapter DNS. Choose the behavior that fits your needs.
+ده بيغيّر DNS للمحول اللي اخترته في ويندوز، مش تحليل DNS اللي بيعمله سيرفر SSH البعيد. في Firefox، تشغيل "Proxy DNS when using SOCKS v5" بيبعت أسماء النطاقات لسيرفر SSH بدل DNS المحلي. اختار السلوك اللي يناسبك.
 
-## Privacy & security
+## الخصوصية والأمان
 
-Passwords are stored in Windows Credential Manager for the selected server and username, never in profile JSON, exports, logs or process command lines. Profiles contain server addresses, usernames and DNS settings: treat exports as private information. Importing never connects automatically or imports trust records. No telemetry is included.
+كلمات المرور متخزنة في Windows Credential Manager للسيرفر واسم المستخدم المختارين، وعمرها ما بتتحفظ في JSON الإعدادات ولا التصدير ولا السجلات ولا سطر أوامر العملية. ملفات الإعدادات فيها عناوين سيرفرات وأسماء مستخدمين وإعدادات DNS: اعتبر التصدير معلومات خاصة. الاستيراد عمره ما بيعمل اتصال تلقائي ولا بيستورد سجلات ثقة. مفيش أي تتبّع في البرنامج.
 
-## Requirements
+## المتطلبات
 
-Windows 11 x64 is recommended. Every release is self-contained, so nothing else has to be installed.
+ويندوز 11 x64 مُفضّل. كل إصدار مكتفي ذاتيًا، فمش محتاج تثبّت أي حاجة تانية.
 
-## Credits
+## الحقوق
 
-Developed by Mohamed Elnaggar. brought to you by [Instinct](https://instinct.com).
+تطوير محمد النجار. brought to you by [Instinct](https://instinct.com).
 
-MIT-licensed application. SSH uses [SSH.NET](https://github.com/sshnet/SSH.NET) (MIT); TLS uses .NET's SslStream. Third-party notices are included.
+التطبيق برخصة MIT. الـSSH بيستخدم [SSH.NET](https://github.com/sshnet/SSH.NET) (MIT)؛ والـTLS بيستخدم SslStream من .NET. إشعارات الأطراف التالتة مضمومة.
 
----
+## خيارات التحميل
 
-## العربية
+كل إصدار فيه ثلاث تنزيلات لويندوز x64 بالظبط:
 
-**مسار خاص. اتصال بسيط.**
+- **Portable ZIP:** فك ضغط كل الملفات وشغّل التطبيق.
+- **Installer:** بيثبّت التطبيق مع ملفات .NET وWindows App SDK وVC runtime.
+- **Full offline ZIP:** نفس المثبّت باسم `Install.exe`، مع مثبّتات ميكروسوفت الأصلية بدون إنترنت لـ.NET Desktop Runtime وWindows App Runtime وVisual C++ x64.
 
-يغلّف Fluent TLS Tunnel اتصال SSH داخل TLS، مع اسم SNI تحدده بنفسك. يوفر SOCKS5 محليًا للتطبيقات المتوافقة دون تثبيت برامج إضافية.
-
-### المزايا
-
-- واجهة ويندوز أصلية بتصميم Fluent وخلفية Mica.
-- العربية الفصحى والإنجليزية، مع عكس تخطيط الواجهة في العربية.
-- زر واحد للاتصال والإلغاء وقطع الاتصال.
-- حفظ الإعدادات واستيرادها وتصديرها بامتداد `.ftlsc` ومحتوى JSON دون كلمات مرور أو مفاتيح موثوقة.
-- SOCKS5 محلي بمنفذ قابل للتغيير، وسجل لحالة الاتصال.
-- توجيه TCP تلقائي لويندوز وIPv4 وIPv6، مع DNS عبر SSH.
-- قائمة في علبة النظام للاتصال والإعدادات وحول التطبيق والإغلاق.
-- حفظ كلمة المرور بأمان في مدير بيانات اعتماد ويندوز.
-- DNS مخصص لمحول شبكة تختاره، مع حفظ الإعدادات السابقة واستعادتها.
-- التحقق من شهادة TLS وبصمة مفتاح خادم SSH.
-
-### الاستخدام
-
-أدخل عنوان الخادم والمنفذ وSNI وبيانات حساب SSH، ثم اضغط **اتصال**. تحقق من بصمة مفتاح الخادم لدى مزود الخدمة قبل الوثوق به. وافق على طلب صلاحية المسؤول لتفعيل توجيه ويندوز تلقائيًا دون إعداد المتصفح. اضغط **قطع الاتصال** عند الانتهاء.
-
-يُوجّه اتصال TCP في ويندوز تلقائيًا، لا اتصال UDP. يعمل DNS عبر SSH. يبقى اتصال الشبكة المحلية والخادم مباشرًا. لا يُسجّل مؤشر VPN الرسمي. تُحذف المسارات وقاعدة DNS الخاصة بالتطبيق عند قطع الاتصال أو تعطل التطبيق؛ تعود الشبكة العادية ولا توجد خاصية منع تسرب دائمة. إذا فشلت الاستعادة، استخدم استعادة توجيه ويندوز في الإعدادات.
-
-يتطلب تغيير DNS موافقة مسؤول ويندوز. تُحفظ إعدادات المحول السابقة قبل تغييرها، وتُستعاد عند قطع الاتصال أو الخروج الطبيعي. بعد تعطل التطبيق أو رفض موافقة الاستعادة، استخدم **استعادة DNS** عند فتحه مجددًا. يغيّر ذلك DNS المحلي، لا DNS الذي يستخدمه خادم SSH البعيد.
-
-تُحفظ كلمات المرور في مدير بيانات اعتماد ويندوز، ولا تُصدّر مع الإعدادات. تحتوي ملفات الإعدادات على عناوين الخوادم وأسماء المستخدمين؛ تعامل معها بوصفها معلومات خاصة. المشروع قيد التطوير، ولا يُعد إصدارًا مستقرًا بعد.
-
-تطوير محمد النجار. مقدم إليكم من [Instinct](https://instinct.com).
-
-
-## Download options
-
-Each release provides exactly three Windows x64 downloads:
-
-- **Portable ZIP:** extract all files and run the app.
-- **Installer:** installs the app with .NET, Windows App SDK and VC runtime files included.
-- **Full offline ZIP:** the same installer, named `Install.exe`, plus Microsoft's original offline installers for .NET Desktop Runtime, Windows App Runtime and Visual C++ x64.
-
-No separate runtime download is needed to run the app. The system-runtime installers in the full offline kit are optional. Keep every extracted portable file together.
+مش محتاج تنزيل runtime لوحده عشان تشغّل التطبيق. مثبّتات الـruntime في الحزمة الكاملة اختيارية. سيب كل ملفات النسخة المحمولة مع بعض.
