@@ -58,7 +58,7 @@ Passwords are stored in Windows Credential Manager for the selected server and u
 
 ## Requirements
 
-Windows 11 x64 is recommended. The framework-dependent build needs .NET 8 Desktop Runtime. Downloadable releases will appear after the first preview is approved. This project is under development, not a stable release.
+Windows 11 x64 is recommended. Every release is self-contained, so nothing else has to be installed.
 
 ## Credits
 
