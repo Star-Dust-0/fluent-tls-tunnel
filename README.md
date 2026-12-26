@@ -1,118 +1,110 @@
 <div align="center">
 
-<p align="center">
-  <img src="3-AppIcon.png" alt="Fluent TLS Tunnel" width="192" height="192">
-</p>
+<img src="3-AppIcon.png" alt="Fluent TLS Tunnel icon" width="96" height="96">
 
 # Fluent TLS Tunnel
 
 **A private path. One simple connection.**
 
-Windows 11 · WinUI 3 · SSH over TLS · SNI · SOCKS5
+![Platform](https://img.shields.io/badge/platform-Windows%2011%20x64-blue)
+![Version](https://img.shields.io/badge/version-0.2.1-orange)
+![License](https://img.shields.io/badge/license-MIT-green)
 
-English | [العربية](#العربية)
-
-brought to you by [Instinct](https://instinct.com)
+[Download](https://github.com/Star-Dust-0/fluent-tls-tunnel/releases/latest) · [Features](#features) · [Screenshots](#screenshots) · [Install](#download-and-install)
 
 </div>
 
-## What it does
-
 Fluent TLS Tunnel puts an SSH connection inside a TLS connection with your chosen SNI hostname. A local SOCKS5 listener lets compatible apps use that connection. No stunnel, PuTTY or Docker installation is needed.
 
-- Native Fluent interface with Mica, light/dark/system themes.
-- English and formal Arabic, with mirrored right-to-left layout.
-- Server, port, SNI and SSH credentials in one place.
-- One button to connect, cancel or disconnect.
-- Automatic Windows TCP routing with a signed Wintun virtual adapter, IPv4/IPv6 routes and DNS over SSH.
-- Tray menu: Connect/Disconnect, Settings, About and Close. Closing the window disconnects, restores routing and fully exits the app; the tray stays available while it runs.
-- Passwords remembered securely in Windows Credential Manager.
-- Local SOCKS5 on `127.0.0.1:1080`, with a configurable port.
-- Optional custom DNS for a selected Windows network adapter.
-- Save profiles locally; import/export `.ftlsc` files (JSON inside) without passwords or trusted host keys.
-- TLS certificate validation and SSH SHA-256 host-key checks.
-- Optional password-encrypted exports: AES-256-GCM, PBKDF2-SHA256 (600,000 iterations), random salt and nonce.
-- Connection status and an in-memory log.
+## Features
+
+| Feature | What it does |
+| --- | --- |
+| **Native Fluent interface** | WinUI 3 with a Mica backdrop, and light, dark or system themes. |
+| **English and Arabic** | Formal Arabic with a mirrored right-to-left layout. |
+| **One place for the connection** | Server, port, SNI and SSH credentials on a single screen. |
+| **One button** | Connect, cancel or disconnect. |
+| **Automatic Windows routing** | TCP routing through a signed Wintun virtual adapter, with IPv4/IPv6 routes and DNS over SSH. |
+| **Tray menu** | Connect, disconnect, settings, about and close. Closing the window disconnects, restores routing and exits; the tray stays available while it runs. |
+| **Saved credentials** | Passwords kept in Windows Credential Manager. |
+| **Local SOCKS5** | A proxy on `127.0.0.1:1080`, on a port you can change. |
+| **Custom DNS** | Optional DNS for a Windows network adapter you pick. |
+| **Profiles** | Saved locally, with `.ftlsc` import and export that never carries passwords or trusted host keys. |
+| **Verification** | TLS certificate validation and SSH SHA-256 host-key checks. |
+| **Encrypted exports** | Optional password-protected export with AES-256-GCM, PBKDF2-SHA256 at 600,000 iterations, and a random salt and nonce. |
+| **Status and log** | The connection state and an in-memory log of what happened. |
 
 ## Screenshots
 
-<p align="center">
+<div align="center">
+
 <img src="docs/screenshots/connection.png" alt="The connection window: server, port, SNI and SSH credentials in one place." width="760"><br><br>
 The connection window: server, port, SNI and SSH credentials in one place.
-</p>
 
-## Connect
+</div>
 
-1. Enter your SSH-over-TLS server address, port, SNI hostname and SSH username/password.
-2. Leave TLS certificate verification enabled when the provider supports it. Some tunneling services use mismatched certificates and require it disabled. This reduces TLS protection: check the SSH fingerprint with your provider.
-3. Click **Connect**. On first use, verify the SSH host-key fingerprint before trusting it. A changed key needs a fresh decision.
-4. Automatic Windows routing is on by default. Approve the Windows administrator prompt. No browser proxy setup is needed. Turn it off in Settings if you prefer manual SOCKS5.
-5. Click **Disconnect** when finished.
+## Download and install
 
-**TCP routing, not a UDP VPN.** Automatic mode routes Windows IPv4 and IPv6 internet TCP connections through a temporary virtual adapter. DNS uses TCP through the SSH tunnel. UDP-only applications are not supported; QUIC-capable browsers can fall back to TCP. Local network routes and the TLS server endpoint remain direct. It does not register a native Windows VPN profile or badge. There is no persistent kill switch: when the tunnel disconnects, normal networking is restored. Use only servers and networks you are permitted to use.
+The current version is **0.2.1**. Three Windows x64 downloads are on the [releases page](https://github.com/Star-Dust-0/fluent-tls-tunnel/releases/latest):
 
-Existing routes and physical adapter DNS settings are not overwritten. An elevated watchdog removes only app-owned routes and DNS policy on disconnect or app crash. A restricted recovery journal is kept if cleanup fails; use **Restore Windows routing** in Settings. Existing Windows DNS policies for specific domains (such as Windows DNS resiliency) are preserved and do not block routing; automatic mode stops only if another catch-all DNS policy is active. Automatic mode requires local DNS port 53 to be free.
+| File | Use it when |
+| --- | --- |
+| Portable ZIP | You want to unzip and run the app without installing anything. |
+| Installer | You want it installed, with .NET, Windows App SDK and VC runtime included. |
+| Full offline ZIP | You want the same installer, named `Install.exe`, plus Microsoft's own offline runtime installers. |
 
-## Custom DNS
-
-Choose your network adapter, enter DNS IP addresses separated by commas, and enable custom DNS before connecting. Windows requests administrator approval. Existing static/DHCP settings are backed up before the change and restored on disconnect or normal exit. If the app crashes or approval to restore is declined, use **Restore DNS** on the next start. Do not delete a pending DNS backup.
-
-This changes the selected Windows adapter's DNS, not DNS resolution performed by the remote SSH server. For Firefox, enabling "Proxy DNS when using SOCKS v5" sends hostname resolution to the SSH server instead of your local adapter DNS. Choose the behavior that fits your needs.
-
-## Privacy & security
-
-Passwords are stored in Windows Credential Manager for the selected server and username, never in profile JSON, exports, logs or process command lines. Profiles contain server addresses, usernames and DNS settings: treat exports as private information. Importing never connects automatically or imports trust records. No telemetry is included.
+No separate runtime download is needed. Keep every extracted portable file together.
 
 ## Requirements
 
-Windows 11 x64 is recommended. Every release is self-contained, so nothing else has to be installed.
+- Windows 11 x64.
+- An SSH-over-TLS server that supports SNI.
+- Administrator approval for the first automatic routing setup.
 
-## Credits
+## How it connects
 
-Developed by Mohamed Elnaggar. brought to you by [Instinct](https://instinct.com).
+1. Enter the SSH-over-TLS server address, the port, the SNI hostname, and the SSH user name and password.
+2. Leave TLS certificate validation on where the provider supports it. Some tunnel providers use mismatched certificates and ask you to turn it off, which weakens TLS: verify the SSH host-key fingerprint with the provider.
+3. Press **Connect**. The first time, check the SSH host-key fingerprint before trusting it. A changed key needs a new decision.
+4. Automatic Windows routing is on by default. Approve the administrator request. No browser proxy setup is needed; turn it off in Settings if you prefer manual SOCKS5.
+5. Press **Disconnect** when you are done.
 
-MIT-licensed application. SSH uses [SSH.NET](https://github.com/sshnet/SSH.NET) (MIT); TLS uses .NET's SslStream. Third-party notices are included.
+**TCP routing, not a UDP VPN.** The automatic mode routes Windows TCP connections (IPv4 and IPv6) through a temporary virtual adapter, and DNS runs over TCP inside the SSH tunnel. Apps that only use UDP are not covered, and browsers that use QUIC fall back to TCP. Local network routes and the TLS server endpoint stay direct. There is no permanent kill switch: when the tunnel drops, the normal network comes back.
 
----
+## Custom DNS
 
-## العربية
+Pick a network adapter, enter comma-separated DNS addresses, and turn custom DNS on before connecting. Windows asks for administrator approval. Static or DHCP-assigned settings are copied before the change and restored on disconnect or a clean exit. If the app crashes or you refuse the restore prompt, use **Restore DNS** on the next run.
 
-**مسار خاص. اتصال بسيط.**
+## Privacy and security
 
-يغلّف Fluent TLS Tunnel اتصال SSH داخل TLS، مع اسم SNI تحدده بنفسك. يوفر SOCKS5 محليًا للتطبيقات المتوافقة دون تثبيت برامج إضافية.
+Passwords live in Windows Credential Manager for the server and user name you chose, and are never written to the settings JSON, an export, the logs or a process command line. Settings files hold server addresses, user names and DNS settings: treat an export as private. Importing never connects automatically and never imports trust records. There is no tracking in the app.
 
-### المزايا
+## Project structure
 
-- واجهة ويندوز أصلية بتصميم Fluent وخلفية Mica.
-- العربية الفصحى والإنجليزية، مع عكس تخطيط الواجهة في العربية.
-- زر واحد للاتصال والإلغاء وقطع الاتصال.
-- حفظ الإعدادات واستيرادها وتصديرها بامتداد `.ftlsc` ومحتوى JSON دون كلمات مرور أو مفاتيح موثوقة.
-- SOCKS5 محلي بمنفذ قابل للتغيير، وسجل لحالة الاتصال.
-- توجيه TCP تلقائي لويندوز وIPv4 وIPv6، مع DNS عبر SSH.
-- قائمة في علبة النظام للاتصال والإعدادات وحول التطبيق والإغلاق.
-- حفظ كلمة المرور بأمان في مدير بيانات اعتماد ويندوز.
-- DNS مخصص لمحول شبكة تختاره، مع حفظ الإعدادات السابقة واستعادتها.
-- التحقق من شهادة TLS وبصمة مفتاح خادم SSH.
+```
+fluent-tls-tunnel/
+├── App.xaml, MainWindow.xaml     the WinUI 3 shell
+├── ConfigCrypto.cs               the encrypted export format
+├── DnsManager.cs                 custom DNS and its restore
+├── CoreTests.csproj              unit tests
+├── Installer.iss                 the Inno Setup installer script
+├── docs/screenshots/             the screenshot above
+├── 1-AppIcon.ico … 6-Square310Logo.png   the app icon set
+└── .dockur-test/                 the real Windows 11 VM test
+```
 
-### الاستخدام
+## Branches and releases
 
-أدخل عنوان الخادم والمنفذ وSNI وبيانات حساب SSH، ثم اضغط **اتصال**. تحقق من بصمة مفتاح الخادم لدى مزود الخدمة قبل الوثوق به. وافق على طلب صلاحية المسؤول لتفعيل توجيه ويندوز تلقائيًا دون إعداد المتصفح. اضغط **قطع الاتصال** عند الانتهاء.
+`main` is the only branch, and every change lands on it. Releases are cut from `main` as signed packages published on the [releases page](https://github.com/Star-Dust-0/fluent-tls-tunnel/releases), and the notes for each one live in `RELEASE_NOTES.md`, not in this file.
 
-يُوجّه اتصال TCP في ويندوز تلقائيًا، لا اتصال UDP. يعمل DNS عبر SSH. يبقى اتصال الشبكة المحلية والخادم مباشرًا. لا يُسجّل مؤشر VPN الرسمي. تُحذف المسارات وقاعدة DNS الخاصة بالتطبيق عند قطع الاتصال أو تعطل التطبيق؛ تعود الشبكة العادية ولا توجد خاصية منع تسرب دائمة. إذا فشلت الاستعادة، استخدم استعادة توجيه ويندوز في الإعدادات.
+## Credits and license
 
-يتطلب تغيير DNS موافقة مسؤول ويندوز. تُحفظ إعدادات المحول السابقة قبل تغييرها، وتُستعاد عند قطع الاتصال أو الخروج الطبيعي. بعد تعطل التطبيق أو رفض موافقة الاستعادة، استخدم **استعادة DNS** عند فتحه مجددًا. يغيّر ذلك DNS المحلي، لا DNS الذي يستخدمه خادم SSH البعيد.
+Developed by Mohamed Elnaggar. The SSH transport uses [SSH.NET](https://github.com/sshnet/SSH.NET) (MIT); TLS uses .NET's SslStream. Third-party notices are included with the app.
 
-تُحفظ كلمات المرور في مدير بيانات اعتماد ويندوز، ولا تُصدّر مع الإعدادات. تحتوي ملفات الإعدادات على عناوين الخوادم وأسماء المستخدمين؛ تعامل معها بوصفها معلومات خاصة. المشروع قيد التطوير، ولا يُعد إصدارًا مستقرًا بعد.
+MIT. See [LICENSE](LICENSE).
 
-تطوير محمد النجار. مقدم إليكم من [Instinct](https://instinct.com).
+<div align="center">
 
+**brought to you by [Instinct](https://instinct.com)**
 
-## Download options
-
-Each release provides exactly three Windows x64 downloads:
-
-- **Portable ZIP:** extract all files and run the app.
-- **Installer:** installs the app with .NET, Windows App SDK and VC runtime files included.
-- **Full offline ZIP:** the same installer, named `Install.exe`, plus Microsoft's original offline installers for .NET Desktop Runtime, Windows App Runtime and Visual C++ x64.
-
-No separate runtime download is needed to run the app. The system-runtime installers in the full offline kit are optional. Keep every extracted portable file together.
+</div>
